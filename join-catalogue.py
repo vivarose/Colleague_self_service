@@ -339,29 +339,30 @@ merged_df.drop(columns=['_merge'], inplace=True)
 #%% patch: backfill missing catalog/cross-list info for WMGST217 01 from sibling sections
 to_patch = 'WMGST217 01'
 target_mask = merged_df['COURSE_NO'].astype(str).str.strip() == to_patch
-donor_rows = merged_df[
-    (merged_df['TITLE'].astype(str).str.strip() == merged_df[target_mask].TITLE.item()) & (~target_mask)
-]
-
-if target_mask.any() and not donor_rows.empty:
-    donor = donor_rows.iloc[0]
-    cols_to_patch = [
-        'TITLE',
-        'Course Name',
-        'Course Description',
-        'Catalogue URL',
-        'Cross Listed Courses',
-        'Cross Listed Courses Narrative',
-        'Prerequisites',
-        'Prerequisite Narrative',
-        'Corequisites',
-        'Corequisite Narrative',
-        'Special Corequisites',
+if target_mask.any():
+    donor_rows = merged_df[
+        (merged_df['TITLE'].astype(str).str.strip() == merged_df[target_mask].TITLE.item()) & (~target_mask)
     ]
-    for col in cols_to_patch:
-        if col in merged_df.columns and pd.isna(merged_df.loc[target_mask, col]).all():
-            merged_df.loc[target_mask, col] = donor[col]
-print('Patched ' + to_patch + ': ' + merged_df[target_mask].TITLE.item() + '.\n')
+    
+    if target_mask.any() and not donor_rows.empty:
+        donor = donor_rows.iloc[0]
+        cols_to_patch = [
+            'TITLE',
+            'Course Name',
+            'Course Description',
+            'Catalogue URL',
+            'Cross Listed Courses',
+            'Cross Listed Courses Narrative',
+            'Prerequisites',
+            'Prerequisite Narrative',
+            'Corequisites',
+            'Corequisite Narrative',
+            'Special Corequisites',
+        ]
+        for col in cols_to_patch:
+            if col in merged_df.columns and pd.isna(merged_df.loc[target_mask, col]).all():
+                merged_df.loc[target_mask, col] = donor[col]
+    print('Patched ' + to_patch + ': ' + merged_df[target_mask].TITLE.item() + '.\n')
 
 
 #%% Check for duplicates
